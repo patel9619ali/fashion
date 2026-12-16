@@ -8,38 +8,41 @@
 @source "../**/*.{ts,tsx}";
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.147 0.004 49.3);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.147 0.004 49.3);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.147 0.004 49.3);
-    --primary: oklch(0.214 0.009 43.1);
-    --primary-foreground: oklch(0.986 0.002 67.8);
-    --secondary: oklch(0.96 0.002 17.2);
-    --secondary-foreground: oklch(0.214 0.009 43.1);
-    --muted: oklch(0.96 0.002 17.2);
-    --muted-foreground: oklch(0.547 0.021 43.1);
-    --accent: oklch(0.96 0.002 17.2);
-    --accent-foreground: oklch(0.214 0.009 43.1);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0.005 34.3);
-    --input: oklch(0.922 0.005 34.3);
-    --ring: oklch(0.714 0.014 41.2);
+    --background: #FFFFFF;
+    --foreground: #282C3F;
+    --card: #FFFFFF;
+    --card-foreground: #282C3F;
+    --popover: #FFFFFF;
+    --popover-foreground: #282C3F;
+    --primary: #FF3F6C;
+    --primary-foreground: #FFFFFF;
+    --secondary: #F5F5F6;
+    --secondary-foreground: #282C3F;
+    --muted: #F5F5F6;
+    --muted-foreground: #696B79;
+    --accent: #FF3F6C;
+    --accent-foreground: #FFFFFF;
+    --terracotta: #FF905A;
+    --terracotta-foreground: #FFFFFF;
+    --stone: #EAEAEC;
+    --destructive: #E11D48;
+    --border: #EAEAEC;
+    --input: #D4D5D9;
+    --ring: #FF3F6C;
     --chart-1: oklch(0.868 0.007 39.5);
     --chart-2: oklch(0.547 0.021 43.1);
     --chart-3: oklch(0.438 0.017 39.3);
     --chart-4: oklch(0.367 0.016 35.7);
     --chart-5: oklch(0.268 0.011 36.5);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.986 0.002 67.8);
-    --sidebar-foreground: oklch(0.147 0.004 49.3);
-    --sidebar-primary: oklch(0.214 0.009 43.1);
-    --sidebar-primary-foreground: oklch(0.986 0.002 67.8);
-    --sidebar-accent: oklch(0.96 0.002 17.2);
-    --sidebar-accent-foreground: oklch(0.214 0.009 43.1);
-    --sidebar-border: oklch(0.922 0.005 34.3);
-    --sidebar-ring: oklch(0.714 0.014 41.2);
+    --radius: 0.125rem;
+    --sidebar: #FFFFFF;
+    --sidebar-foreground: #282C3F;
+    --sidebar-primary: #FF3F6C;
+    --sidebar-primary-foreground: #FFFFFF;
+    --sidebar-accent: #F5F5F6;
+    --sidebar-accent-foreground: #282C3F;
+    --sidebar-border: #EAEAEC;
+    --sidebar-ring: #FF3F6C;
 }
 
 .dark {
@@ -91,6 +94,9 @@
     --color-muted-foreground: var(--muted-foreground);
     --color-accent: var(--accent);
     --color-accent-foreground: var(--accent-foreground);
+    --color-terracotta: var(--terracotta);
+    --color-terracotta-foreground: var(--terracotta-foreground);
+    --color-stone: var(--stone);
     --color-destructive: var(--destructive);
     --color-border: var(--border);
     --color-input: var(--input);
@@ -122,8 +128,46 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    }
+  }
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    max-width: 100%;
+  }
   body {
-    @apply bg-background text-foreground;
-    }
+    @apply bg-background text-foreground selection:bg-foreground selection:text-background;
+    overflow-x: clip;
+    max-width: 100%;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href],
+  select:not(:disabled),
+  summary,
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled) {
+    cursor: pointer;
+  }
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 2px solid #FF3F6C;
+    outline-offset: 2px;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

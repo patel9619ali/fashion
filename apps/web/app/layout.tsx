@@ -1,17 +1,37 @@
-import { Geist, Geist_Mono, Noto_Sans, Playfair_Display } from "next/font/google"
+import type { Metadata } from "next"
+import { Geist_Mono, Noto_Sans, Plus_Jakarta_Sans } from "next/font/google"
 
 import "@workspace/ui/globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
-import { cn } from "@workspace/ui/lib/utils";
+import { cn } from "@workspace/ui/lib/utils"
+import { StoreProvider } from "@/lib/store"
+import { AnnouncementBar } from "@/components/announcement-bar"
+import { Header } from "@/components/header"
+import { SearchOverlay } from "@/components/search-overlay"
+import { CartDrawer } from "@/components/cart-drawer"
+import { MobileBottomNav } from "@/components/mobile-bottom-nav"
+import { Footer } from "@/components/footer"
+import { ToastBanner } from "@/components/toast-banner"
+import { LocationModal } from "@/components/location-modal"
 
-const playfairDisplayHeading = Playfair_Display({subsets:['latin'],variable:'--font-heading'});
+const plusJakartaHeading = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+  variable: "--font-heading",
+})
 
-const notoSans = Noto_Sans({subsets:['latin'],variable:'--font-sans'})
+const notoSans = Noto_Sans({ subsets: ["latin"], variable: "--font-sans" })
 
 const fontMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
 })
+
+export const metadata: Metadata = {
+  title: "THE EDIT — Discover Your Style | Curated Multi-Brand Fashion Marketplace",
+  description:
+    "Discover thoughtfully selected fashion from emerging and independent clothing brands in one curated destination.",
+}
 
 export default function RootLayout({
   children,
@@ -22,10 +42,28 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", notoSans.variable, playfairDisplayHeading.variable)}
+      className={cn(
+        "antialiased",
+        fontMono.variable,
+        "font-sans",
+        notoSans.variable,
+        plusJakartaHeading.variable
+      )}
     >
-      <body>
-        <ThemeProvider>{children}</ThemeProvider>
+      <body className="min-h-screen flex flex-col bg-background text-foreground">
+        <ThemeProvider>
+          <StoreProvider>
+            <AnnouncementBar />
+            <Header />
+            <main className="flex-1 min-w-0 w-full">{children}</main>
+            <Footer />
+            <MobileBottomNav />
+            <SearchOverlay />
+            <CartDrawer />
+            <LocationModal />
+            <ToastBanner />
+          </StoreProvider>
+        </ThemeProvider>
       </body>
     </html>
   )
