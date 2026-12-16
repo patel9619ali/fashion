@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { Suspense } from "react"
 import { Geist_Mono, Noto_Sans, Plus_Jakarta_Sans } from "next/font/google"
 
 import "@workspace/ui/globals.css"
@@ -13,6 +14,7 @@ import { MobileBottomNav } from "@/components/mobile-bottom-nav"
 import { Footer } from "@/components/footer"
 import { ToastBanner } from "@/components/toast-banner"
 import { LocationModal } from "@/components/location-modal"
+import { NavigationLoader } from "@/components/navigation-loader"
 
 const plusJakartaHeading = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -53,6 +55,9 @@ export default function RootLayout({
       <body className="min-h-screen flex flex-col bg-background text-foreground">
         <ThemeProvider>
           <StoreProvider>
+            <Suspense fallback={null}>
+              <NavigationLoader />
+            </Suspense>
             <AnnouncementBar />
             <Header />
             <main className="flex-1 min-w-0 w-full">{children}</main>
