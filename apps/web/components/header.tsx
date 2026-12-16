@@ -208,7 +208,7 @@ export function Header() {
           {/* Center: Desktop Navigation */}
           <nav
             aria-label="Main navigation"
-            className="hidden lg:flex items-center gap-5 xl:gap-7 shrink-0"
+            className="hidden lg:flex items-center gap-3.5 xl:gap-6 shrink-0"
           >
             {NAV_LINKS.map((item) => {
               const isActive =
@@ -248,9 +248,9 @@ export function Header() {
           {/* Desktop Large Search Input */}
           <form
             onSubmit={handleInlineSearch}
-            className="hidden md:flex flex-1 max-w-md xl:max-w-lg items-center bg-[#F5F5F6] border border-transparent focus-within:border-[#D4D5D9] focus-within:bg-white rounded-sm px-3 py-2 transition-colors"
+            className="hidden md:flex flex-1 min-w-0 max-w-xs xl:max-w-md items-center bg-[#F5F5F6] border border-transparent focus-within:border-[#D4D5D9] focus-within:bg-white rounded-sm px-3 py-2 transition-colors"
           >
-            <Search className="h-4 w-4 text-[#696B79] shrink-0 mr-2.5" />
+            <Search className="h-4 w-4 text-[#696B79] shrink-0 mr-2" />
             <input
               id="header-search-input"
               name="q"
@@ -262,12 +262,12 @@ export function Header() {
               onChange={(e) => setInlineQuery(e.target.value)}
               placeholder="Search for brands, products and more"
               aria-label="Search for brands, products and more"
-              className="w-full bg-transparent text-xs text-[#282C3F] placeholder:text-[#696B79] outline-none"
+              className="w-full min-w-0 bg-transparent text-xs text-[#282C3F] placeholder:text-[#696B79] outline-none"
             />
           </form>
 
           {/* Right: Location (Desktop), Profile, Wishlist, Bag */}
-          <div className="flex items-center gap-1 sm:gap-4 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 xl:gap-4 shrink-0">
             <button
               type="button"
               onClick={() => setLocationModalOpen(true)}

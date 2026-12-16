@@ -27,7 +27,14 @@ export function ProductCard({ product, compact = false }: ProductCardProps) {
   const [showSizePicker, setShowSizePicker] = React.useState(false)
   const [addedFeedback, setAddedFeedback] = React.useState(false)
   const [isHovered, setIsHovered] = React.useState(false)
+  const [isDragging, setIsDragging] = React.useState(false)
   const carouselRef = React.useRef<HTMLDivElement>(null)
+  const dragState = React.useRef({
+    active: false,
+    startX: 0,
+    scrollLeft: 0,
+    didDrag: false,
+  })
 
   const wishlisted = hydrated ? isWishlisted(product.id) : false
   const activeColor = product.colors[selectedColorIdx] ?? product.colors[0]
@@ -62,6 +69,61 @@ export function ProductCard({ product, compact = false }: ProductCardProps) {
     const clamped = Math.max(0, Math.min(idx, carouselImages.length - 1))
     el.scrollTo({ left: clamped * el.clientWidth, behavior: "smooth" })
     setActiveSlide(clamped)
+  }
+
+  function handlePointerDown(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.pointerType !== "mouse" || e.button !== 0) return
+    const el = carouselRef.current
+    if (!el) return
+    try {
+      el.setPointerCapture(e.pointerId)
+    } catch {}
+    dragState.current = {
+      active: true,
+      startX: e.clientX,
+      scrollLeft: el.scrollLeft,
+      didDrag: false,
+    }
+    setIsDragging(true)
+  }
+
+  function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    if (!dragState.current.active) return
+    const el = carouselRef.current
+    if (!el) return
+    const deltaX = e.clientX - dragState.current.startX
+    if (Math.abs(deltaX) > 4) {
+      dragState.current.didDrag = true
+    }
+    el.scrollLeft = dragState.current.scrollLeft - deltaX
+  }
+
+  function handlePointerEnd(e?: React.PointerEvent<HTMLDivElement>) {
+    if (!dragState.current.active) return
+    dragState.current.active = false
+    setIsDragging(false)
+    const el = carouselRef.current
+    if (!el || el.clientWidth === 0) return
+    if (e) {
+      try {
+        if (el.hasPointerCapture(e.pointerId)) {
+          el.releasePointerCapture(e.pointerId)
+        }
+      } catch {}
+    }
+    const delta = el.scrollLeft - dragState.current.scrollLeft
+    let targetSlide = activeSlide
+    if (Math.abs(delta) > 30) {
+      targetSlide = delta > 0 ? activeSlide + 1 : activeSlide - 1
+    } else {
+      targetSlide = Math.round(el.scrollLeft / el.clientWidth)
+    }
+    const clamped = Math.max(0, Math.min(targetSlide, carouselImages.length - 1))
+    el.scrollTo({ left: clamped * el.clientWidth, behavior: "smooth" })
+    setActiveSlide(clamped)
+    setTimeout(() => {
+      dragState.current.didDrag = false
+    }, 80)
   }
 
   function handleQuickSize(size: string, e: React.MouseEvent) {
@@ -99,18 +161,33 @@ export function ProductCard({ product, compact = false }: ProductCardProps) {
         <div
           ref={carouselRef}
           onScroll={handleCarouselScroll}
-          className="flex h-full w-full overflow-x-auto snap-x snap-mandatory no-scrollbar scroll-smooth"
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerEnd}
+          onPointerCancel={handlePointerEnd}
+          className={`flex h-full w-full overflow-x-auto no-scrollbar select-none ${
+            isDragging
+              ? "snap-none scroll-auto cursor-grabbing"
+              : "snap-x snap-mandatory scroll-smooth cursor-grab"
+          }`}
         >
           {carouselImages.map((imgSrc, idx) => (
             <Link
               key={`${activeColor?.name ?? "default"}-${idx}`}
               href={`/product/${product.slug}`}
+              draggable={false}
+              onClick={(e) => {
+                if (dragState.current.didDrag) {
+                  e.preventDefault()
+                }
+              }}
               className="relative h-full w-full shrink-0 snap-center block"
             >
               <SafeImage
                 src={imgSrc}
                 alt={`${product.brandName} ${product.name} - ${activeColor?.name ?? "Default"} view ${idx + 1}`}
-                className="h-full w-full object-cover transition-transform duration-500 group-hover/card:scale-[1.02]"
+                draggable={false}
+                className="h-full w-full object-cover pointer-events-none transition-transform duration-500 group-hover/card:scale-[1.02]"
               />
             </Link>
           ))}
@@ -161,13 +238,9 @@ export function ProductCard({ product, compact = false }: ProductCardProps) {
           </span>
         )}
 
-        {/* Bottom-left Myntra-style Rating Pill */}
+        {/* Bottom-left Myntra-style Rating Pill (always visible) */}
         {!compact && (
-          <div
-            className={`pointer-events-none absolute left-2 bottom-2 flex items-center gap-1 rounded-[2px] bg-white/92 backdrop-blur-xs px-1.5 py-0.5 text-[10px] font-bold text-[#282C3F] shadow-xs transition-opacity ${
-              isHovered ? "md:opacity-0" : "opacity-100"
-            }`}
-          >
+          <div className="pointer-events-none absolute left-2 bottom-2 z-10 flex items-center gap-1 rounded-[2px] bg-white/95 backdrop-blur-xs px-1.5 py-0.5 text-[10px] font-bold text-[#282C3F] shadow-xs">
             <span>{product.rating.toFixed(1)}</span>
             <Star className="h-2.5 w-2.5 fill-[#14958F] text-[#14958F]" />
             <span className="text-[#D4D5D9]">|</span>
@@ -177,13 +250,9 @@ export function ProductCard({ product, compact = false }: ProductCardProps) {
           </div>
         )}
 
-        {/* Carousel Pagination Dots */}
+        {/* Carousel Pagination Dots (always visible on mobile & desktop) */}
         {carouselImages.length > 1 && (
-          <div
-            className={`absolute right-2 bottom-2.5 flex items-center gap-1 rounded-full bg-black/25 px-1.5 py-1 backdrop-blur-[2px] transition-opacity ${
-              isHovered ? "md:opacity-0" : "opacity-100"
-            }`}
-          >
+          <div className="absolute right-2 bottom-2 z-10 flex items-center gap-1 rounded-full bg-black/35 px-1.5 py-1 backdrop-blur-[2px]">
             {carouselImages.map((_, idx) => (
               <button
                 key={idx}
@@ -198,9 +267,9 @@ export function ProductCard({ product, compact = false }: ProductCardProps) {
           </div>
         )}
 
-        {/* Desktop Quick Add / Size Selector */}
+        {/* Desktop Quick Add / Size Selector (positioned above rating pill & dots so nothing is hidden) */}
         <div
-          className={`hidden md:block absolute inset-x-2 bottom-2 transition-all duration-200 ${
+          className={`hidden md:block absolute inset-x-2 bottom-9 z-10 transition-all duration-200 ${
             isHovered
               ? "opacity-100 translate-y-0 pointer-events-auto"
               : "opacity-0 translate-y-1 pointer-events-none"

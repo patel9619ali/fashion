@@ -214,95 +214,166 @@ export function HomeSections() {
   }, [recentlyViewed, hydrated])
 
   return (
-    <div className="w-full bg-white text-[#282C3F] overflow-x-hidden">
-      {/* B. Full-Width Touch-Swipeable Hero Campaign Carousel */}
-      <section aria-label="Featured Campaigns" className="w-full bg-white">
-        <div
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEnd}
-          className="relative w-full h-[430px] sm:h-[520px] lg:h-[580px] bg-[#111111] overflow-hidden"
-        >
-          <div
-            className="flex h-full w-full transition-transform duration-500 ease-out"
-            style={{ transform: `translateX(-${slideIdx * 100}%)` }}
-          >
-            {HERO_SLIDES.map((slide, idx) => (
-              <div key={slide.id} className="relative h-full w-full shrink-0">
-                <SafeImage
-                  src={slide.image}
-                  alt={slide.title}
-                  loading={idx === 0 ? "eager" : "lazy"}
-                  className="absolute inset-0 h-full w-full object-cover object-top"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/15 sm:bg-gradient-to-r sm:from-black/80 sm:via-black/45 sm:to-black/15" />
+    <div className="w-full bg-white text-[#282C3F] overflow-x-clip">
+      {/* A. Myntra-style Offer Strip */}
+      <Link
+        href="/sale"
+        className="block w-full bg-gradient-to-r from-[#1A1C28] via-[#4A1936] to-[#FF3F6C] text-white"
+      >
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-3 sm:px-6 lg:px-8 py-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="shrink-0 rounded-full bg-white/15 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[#FFD1DC]">
+              EORS LIVE
+            </span>
+            <p className="text-[11px] sm:text-xs font-extrabold tracking-wide truncate">
+              FLAT ₹500 OFF ON FIRST ORDER
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span className="text-[9px] uppercase tracking-wider text-white/80 hidden sm:inline">
+              Use Code
+            </span>
+            <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider text-[#111111] shadow-xs">
+              EDIT500
+            </span>
+          </div>
+        </div>
+      </Link>
 
-                <div className="relative z-10 mx-auto flex h-full max-w-[1440px] items-end sm:items-center px-4 sm:px-8 lg:px-12 pb-8 sm:pb-0">
-                  <div className="max-w-xl text-white">
-                    <span
-                      className="inline-block px-2.5 py-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.12em] text-white mb-2.5 sm:mb-4"
-                      style={{ backgroundColor: slide.accentColor }}
-                    >
-                      {slide.tag}
-                    </span>
-                    <h1 className="font-heading text-2xl sm:text-5xl lg:text-6xl font-extrabold uppercase tracking-tight leading-[1.06]">
-                      {slide.title}
-                    </h1>
-                    <p className="mt-2 sm:mt-4 text-xs sm:text-base text-white/90 max-w-md leading-relaxed line-clamp-2 sm:line-clamp-none">
-                      {slide.subtitle}
-                    </p>
-                    <div className="mt-4 sm:mt-7 flex flex-wrap items-center gap-2.5 sm:gap-3">
-                      <Link
-                        href={slide.primaryCta.href}
-                        className="bg-[#FF3F6C] text-white px-5 sm:px-7 py-2.5 sm:py-3.5 text-[11px] sm:text-xs font-bold uppercase tracking-[0.12em] hover:bg-[#e6345f] active:scale-[0.98] transition-all"
+      {/* B. Full-Width Editorial Hero Campaign Carousel */}
+      <section aria-label="Featured Campaigns" className="w-full bg-white pt-3 sm:pt-0">
+        <div className="w-full px-3 sm:px-0">
+          <div
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+            className="relative w-full h-[400px] sm:h-[500px] lg:h-[560px] rounded-2xl sm:rounded-none bg-[#111111] overflow-hidden shadow-[0_14px_38px_rgba(17,17,17,0.12)] sm:shadow-none"
+          >
+            <div
+              className="flex h-full w-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{ transform: `translateX(-${slideIdx * 100}%)` }}
+            >
+              {HERO_SLIDES.map((slide, idx) => (
+                <div key={slide.id} className="relative h-full w-full shrink-0">
+                  <SafeImage
+                    src={slide.image}
+                    alt={slide.title}
+                    loading={idx === 0 ? "eager" : "lazy"}
+                    className={`absolute inset-0 h-full w-full object-cover object-top transition-transform duration-[4000ms] ease-out ${
+                      idx === slideIdx ? "scale-105" : "scale-100"
+                    }`}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/10 sm:bg-gradient-to-r sm:from-black/85 sm:via-black/45 sm:to-transparent" />
+
+                  <div className="relative z-10 mx-auto flex h-full max-w-[1440px] items-end sm:items-center px-5 sm:px-16 lg:px-20 pb-7 sm:pb-0">
+                    <div className="max-w-xl text-white">
+                      <span
+                        className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 backdrop-blur-md px-3 py-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.12em] text-white mb-3 sm:mb-4"
                       >
-                        {slide.primaryCta.label}
-                      </Link>
-                      <Link
-                        href={slide.secondaryCta.href}
-                        className="bg-white text-[#111111] px-5 sm:px-7 py-2.5 sm:py-3.5 text-[11px] sm:text-xs font-bold uppercase tracking-[0.12em] hover:bg-[#F5F5F6] active:scale-[0.98] transition-all"
-                      >
-                        {slide.secondaryCta.label}
-                      </Link>
+                        <span
+                          className="h-1.5 w-1.5 rounded-full"
+                          style={{ backgroundColor: slide.accentColor }}
+                        />
+                        {slide.tag}
+                      </span>
+                      <h1 className="font-heading text-2xl sm:text-5xl lg:text-[54px] font-extrabold uppercase tracking-tight leading-[1.04]">
+                        {slide.title}
+                      </h1>
+                      <p className="mt-2 sm:mt-4 text-xs sm:text-base text-white/90 max-w-md leading-relaxed line-clamp-2 sm:line-clamp-none">
+                        {slide.subtitle}
+                      </p>
+                      <div className="mt-4 sm:mt-7 flex flex-wrap items-center gap-2.5 sm:gap-3">
+                        <Link
+                          href={slide.primaryCta.href}
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[#FF3F6C] text-white px-5 sm:px-7 py-2.5 sm:py-3 text-[11px] sm:text-xs font-bold uppercase tracking-[0.1em] shadow-md hover:bg-[#e6345f] active:scale-[0.98] transition-all"
+                        >
+                          <span>{slide.primaryCta.label}</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                        <Link
+                          href={slide.secondaryCta.href}
+                          className="rounded-full bg-white/95 text-[#111111] px-5 sm:px-7 py-2.5 sm:py-3 text-[11px] sm:text-xs font-bold uppercase tracking-[0.1em] hover:bg-white active:scale-[0.98] transition-all"
+                        >
+                          {slide.secondaryCta.label}
+                        </Link>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
 
-          {/* Desktop Carousel Arrows */}
-          <button
-            type="button"
-            onClick={() => {
-              setPaused(true)
-              setSlideIdx((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)
-            }}
-            aria-label="Previous campaign slide"
-            className="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 z-20 h-10 w-10 items-center justify-center rounded-full bg-black/45 text-white hover:bg-black/75 transition-colors"
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setPaused(true)
-              setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length)
-            }}
-            aria-label="Next campaign slide"
-            className="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 z-20 h-10 w-10 items-center justify-center rounded-full bg-black/45 text-white hover:bg-black/75 transition-colors"
-          >
-            <ChevronRight className="h-5 w-5" />
-          </button>
+            {/* Desktop Slide Preview Switcher */}
+            <div className="hidden xl:flex absolute right-6 bottom-6 z-20 items-center gap-2.5">
+              {HERO_SLIDES.map((slide, idx) => {
+                const active = idx === slideIdx
+                return (
+                  <button
+                    key={slide.id}
+                    type="button"
+                    onClick={() => {
+                      setPaused(true)
+                      setSlideIdx(idx)
+                    }}
+                    className={`group flex items-center gap-2.5 rounded-xl border p-1.5 pr-3 backdrop-blur-md transition-all ${
+                      active
+                        ? "border-white bg-white/95 text-[#111111] shadow-lg scale-[1.02]"
+                        : "border-white/25 bg-black/45 text-white hover:bg-black/65"
+                    }`}
+                  >
+                    <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg">
+                      <SafeImage
+                        src={slide.image}
+                        alt={slide.title}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <div className="text-left">
+                      <p className="text-[9px] font-bold uppercase tracking-wider opacity-70">
+                        0{idx + 1}
+                      </p>
+                      <p className="text-[11px] font-bold leading-tight max-w-[110px] truncate">
+                        {slide.title}
+                      </p>
+                    </div>
+                  </button>
+                )
+              })}
+            </div>
+
+            {/* Desktop Carousel Arrows */}
+            <button
+              type="button"
+              onClick={() => {
+                setPaused(true)
+                setSlideIdx((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)
+              }}
+              aria-label="Previous campaign slide"
+              className="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 z-20 h-10 w-10 items-center justify-center rounded-full bg-white/20 backdrop-blur-md border border-white/25 text-white hover:bg-white hover:text-[#111111] transition-all"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPaused(true)
+                setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length)
+              }}
+              aria-label="Next campaign slide"
+              className="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 z-20 h-10 w-10 items-center justify-center rounded-full bg-white/20 backdrop-blur-md border border-white/25 text-white hover:bg-white hover:text-[#111111] transition-all"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
+          </div>
         </div>
 
-        {/* Clean Centered Indicator Bar Directly Below Banner */}
+        {/* Clean Centered Indicator Bar + Perks Strip */}
         <div
           role="tablist"
           aria-label="Campaign slides"
-          className="flex items-center justify-center gap-1.5 py-3 bg-white border-b border-[#EAEAEC]"
+          className="flex items-center justify-center gap-1.5 py-3 bg-white"
         >
           {HERO_SLIDES.map((slide, idx) => {
             const active = idx === slideIdx
@@ -317,7 +388,7 @@ export function HomeSections() {
                   setPaused(true)
                   setSlideIdx(idx)
                 }}
-                className="p-1.5 flex items-center justify-center"
+                className="p-1 flex items-center justify-center"
               >
                 <span
                   className={`block h-1.5 rounded-full transition-all duration-300 ${
@@ -327,6 +398,27 @@ export function HomeSections() {
               </button>
             )
           })}
+        </div>
+
+        <div className="border-y border-[#EAEAEC] bg-[#FAFAFB]">
+          <div className="mx-auto grid max-w-[1440px] grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-[#EAEAEC]">
+            <div className="flex items-center justify-center gap-2 px-3 py-2.5 text-[11px] font-semibold text-[#282C3F]">
+              <Tag className="h-3.5 w-3.5 text-[#FF3F6C] shrink-0" />
+              <span className="truncate">10% Instant Bank Discount</span>
+            </div>
+            <div className="flex items-center justify-center gap-2 px-3 py-2.5 text-[11px] font-semibold text-[#282C3F]">
+              <Truck className="h-3.5 w-3.5 text-[#14958F] shrink-0" />
+              <span className="truncate">Free Shipping ₹1,499+</span>
+            </div>
+            <div className="flex items-center justify-center gap-2 px-3 py-2.5 text-[11px] font-semibold text-[#282C3F]">
+              <RotateCcw className="h-3.5 w-3.5 text-[#FF905A] shrink-0" />
+              <span className="truncate">30-Day Easy Returns</span>
+            </div>
+            <div className="flex items-center justify-center gap-2 px-3 py-2.5 text-[11px] font-semibold text-[#282C3F]">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#282C3F] shrink-0" />
+              <span className="truncate">100% Authentic Brands</span>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -373,37 +465,48 @@ export function HomeSections() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
-          {PROMO_BANNERS.map((banner) => (
-            <Link
-              key={banner.title}
-              href={banner.href}
-              className="group relative h-44 sm:h-56 overflow-hidden bg-[#111111]"
-            >
-              <SafeImage
-                src={banner.image}
-                alt={banner.title}
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
-              <span
-                className={`absolute top-3 left-3 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white ${banner.badgeBg}`}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {PROMO_BANNERS.map((banner, idx) => {
+            const isFeatured = idx < 2
+            return (
+              <Link
+                key={banner.title}
+                href={banner.href}
+                className={`group relative overflow-hidden rounded-xl bg-[#111111] shadow-xs hover:shadow-lg transition-all duration-300 ${
+                  isFeatured
+                    ? "col-span-2 h-48 sm:h-64"
+                    : "col-span-1 h-44 sm:h-52"
+                }`}
               >
-                {banner.badge}
-              </span>
-              <div className="absolute bottom-3.5 left-4 right-4 text-white">
-                <h3 className="font-heading text-base sm:text-xl font-extrabold uppercase tracking-tight">
-                  {banner.title}
-                </h3>
-                <p className="text-xs text-white/85 mt-0.5 flex items-center justify-between">
-                  <span>{banner.subtitle}</span>
-                  <span className="font-bold text-[#FF905A] group-hover:translate-x-1 transition-transform">
-                    SHOP →
-                  </span>
-                </p>
-              </div>
-            </Link>
-          ))}
+                <SafeImage
+                  src={banner.image}
+                  alt={banner.title}
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+                <span
+                  className={`absolute top-3 left-3 rounded-full px-2.5 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-white shadow-xs ${banner.badgeBg}`}
+                >
+                  {banner.badge}
+                </span>
+                <div className="absolute bottom-3.5 left-3.5 right-3.5 text-white">
+                  <h3
+                    className={`font-heading font-extrabold uppercase tracking-tight ${
+                      isFeatured ? "text-lg sm:text-2xl" : "text-sm sm:text-base"
+                    }`}
+                  >
+                    {banner.title}
+                  </h3>
+                  <p className="text-[11px] sm:text-xs text-white/85 mt-0.5 flex items-center justify-between gap-2">
+                    <span className="truncate">{banner.subtitle}</span>
+                    <span className="shrink-0 inline-flex items-center gap-0.5 rounded-full bg-white/15 backdrop-blur-xs px-2 py-0.5 text-[10px] font-bold text-white group-hover:bg-[#FF3F6C] transition-colors">
+                      SHOP <ArrowRight className="h-3 w-3" />
+                    </span>
+                  </p>
+                </div>
+              </Link>
+            )
+          })}
         </div>
       </section>
 
