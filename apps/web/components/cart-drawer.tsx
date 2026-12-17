@@ -7,6 +7,7 @@ import { Heart, Minus, Plus, ShoppingBag, Tag, Trash2, X } from "lucide-react"
 import { useStore } from "@/lib/store"
 import { formatINR, FREE_SHIPPING_THRESHOLD } from "@/lib/format"
 import { SafeImage } from "./safe-image"
+import { mapCartItemToGa4Item, trackEcommerceEvent } from "@/lib/analytics"
 
 export function CartDrawer() {
   const {
@@ -28,6 +29,19 @@ export function CartDrawer() {
     ok: boolean
     message: string
   } | null>(null)
+
+  const wasOpenRef = React.useRef(false)
+
+  React.useEffect(() => {
+    if (isCartOpen && !wasOpenRef.current) {
+      const items = cart.map((item, idx) => mapCartItemToGa4Item(item, { index: idx }))
+      trackEcommerceEvent("view_cart", {
+        items,
+        value: totals.sellingTotal,
+      })
+    }
+    wasOpenRef.current = isCartOpen
+  }, [isCartOpen, cart, totals.sellingTotal])
 
   React.useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {

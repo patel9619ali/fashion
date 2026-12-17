@@ -4,6 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { ArrowRight, Check } from "lucide-react"
 import { BRANDS } from "@/lib/data/brands"
+import { OPEN_CONSENT_EVENT } from "./consent-banner"
 
 export function Footer() {
   const [email, setEmail] = React.useState("")
@@ -150,7 +151,16 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-t border-border pt-6 text-[11px] text-muted-foreground">
           <p>© {new Date().getFullYear()} THE EDIT. Curated Multi-Brand Fashion Marketplace (Demo).</p>
-          <p>All featured demo brands and imagery are curated for editorial showcase.</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <p>All featured demo brands and imagery are curated for editorial showcase.</p>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event(OPEN_CONSENT_EVENT))}
+              className="underline underline-offset-4 hover:text-foreground transition-colors"
+            >
+              Cookie Preferences
+            </button>
+          </div>
         </div>
       </div>
     </footer>

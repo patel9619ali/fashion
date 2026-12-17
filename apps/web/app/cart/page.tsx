@@ -6,6 +6,7 @@ import { ArrowRight, Heart, Minus, Plus, ShoppingBag, Tag, Trash2 } from "lucide
 import { useStore } from "@/lib/store"
 import { DEMO_COUPONS, formatINR, FREE_SHIPPING_THRESHOLD } from "@/lib/format"
 import { SafeImage } from "@/components/safe-image"
+import { mapCartItemToGa4Item, trackEcommerceEvent } from "@/lib/analytics"
 
 export default function CartPage() {
   const {
@@ -23,6 +24,17 @@ export default function CartPage() {
 
   const [couponCode, setCouponCode] = React.useState("")
   const [couponMsg, setCouponMsg] = React.useState<{ ok: boolean; message: string } | null>(null)
+  const trackedViewCartRef = React.useRef(false)
+
+  React.useEffect(() => {
+    if (!hydrated || trackedViewCartRef.current) return
+    trackedViewCartRef.current = true
+    const items = cart.map((item, idx) => mapCartItemToGa4Item(item, { index: idx }))
+    trackEcommerceEvent("view_cart", {
+      items,
+      value: totals.sellingTotal,
+    })
+  }, [hydrated, cart, totals.sellingTotal])
 
   function handleCouponSubmit(e: React.FormEvent) {
     e.preventDefault()

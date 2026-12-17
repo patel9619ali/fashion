@@ -7,6 +7,11 @@ import { useStore } from "@/lib/store"
 import { formatINR } from "@/lib/format"
 import { Address, Order } from "@/lib/types"
 import { SafeImage } from "@/components/safe-image"
+import {
+  mapCartItemToGa4Item,
+  mapOrderToGa4Items,
+  trackEcommerceEvent,
+} from "@/lib/analytics"
 
 export default function CheckoutPage() {
   const { hydrated, cart, totals, addresses, user, placeOrder } = useStore()
@@ -30,11 +35,25 @@ export default function CheckoutPage() {
   const [errors, setErrors] = React.useState<Record<string, string>>({})
   const [confirmedOrder, setConfirmedOrder] = React.useState<Order | null>(null)
 
+  const trackedBeginCheckoutRef = React.useRef(false)
+  const lastTrackedShippingRef = React.useRef<string | null>(null)
+  const lastTrackedPaymentRef = React.useRef<string | null>(null)
+
   React.useEffect(() => {
     if (hydrated && addresses.length > 0 && selectedAddressId === "new" && !line1) {
       setSelectedAddressId(addresses[0]!.id)
     }
   }, [hydrated, addresses, selectedAddressId, line1])
+
+  React.useEffect(() => {
+    if (!hydrated || cart.length === 0 || confirmedOrder || trackedBeginCheckoutRef.current) return
+    trackedBeginCheckoutRef.current = true
+    const items = cart.map((item, idx) => mapCartItemToGa4Item(item, { index: idx }))
+    trackEcommerceEvent("begin_checkout", {
+      items,
+      value: totals.sellingTotal,
+    })
+  }, [hydrated, cart, confirmedOrder, totals.sellingTotal])
 
   const expressSurcharge = deliveryMethod === "express" ? 199 : 0
   const grandTotal = totals.finalTotal + expressSurcharge
@@ -100,8 +119,64 @@ export default function CheckoutPage() {
       address: chosenAddress,
     })
 
+    const orderItems = mapOrderToGa4Items(order)
+    const shippingTierLabel = deliveryMethod === "express" ? "Express Air" : "Standard Delivery"
+
+    if (lastTrackedShippingRef.current !== deliveryMethod) {
+      lastTrackedShippingRef.current = deliveryMethod
+      trackEcommerceEvent("add_shipping_info", {
+        items: orderItems,
+        value: totals.sellingTotal,
+        shipping_tier: shippingTierLabel,
+      })
+    }
+
+    if (lastTrackedPaymentRef.current !== paymentMethod) {
+      lastTrackedPaymentRef.current = paymentMethod
+      trackEcommerceEvent("add_payment_info", {
+        items: orderItems,
+        value: totals.sellingTotal,
+        payment_type: paymentMethod,
+      })
+    }
+
+    trackEcommerceEvent("demo_checkout_completed", {
+      items: orderItems,
+      value: order.total,
+      item_count: order.items.reduce((sum, i) => sum + i.quantity, 0),
+      payment_type: paymentMethod,
+      shipping_tier: shippingTierLabel,
+      is_demo: true,
+    })
+
     setConfirmedOrder(order)
     window.scrollTo({ top: 0, behavior: "smooth" })
+  }
+
+  function handleSelectDeliveryMethod(method: "standard" | "express") {
+    setDeliveryMethod(method)
+    if (cart.length > 0 && lastTrackedShippingRef.current !== method) {
+      lastTrackedShippingRef.current = method
+      const items = cart.map((item, idx) => mapCartItemToGa4Item(item, { index: idx }))
+      trackEcommerceEvent("add_shipping_info", {
+        items,
+        value: totals.sellingTotal,
+        shipping_tier: method === "express" ? "Express Air" : "Standard Delivery",
+      })
+    }
+  }
+
+  function handleSelectPaymentMethod(method: "UPI" | "Card" | "COD") {
+    setPaymentMethod(method)
+    if (cart.length > 0 && lastTrackedPaymentRef.current !== method) {
+      lastTrackedPaymentRef.current = method
+      const items = cart.map((item, idx) => mapCartItemToGa4Item(item, { index: idx }))
+      trackEcommerceEvent("add_payment_info", {
+        items,
+        value: totals.sellingTotal,
+        payment_type: method,
+      })
+    }
   }
 
   if (!hydrated) {
@@ -237,7 +312,7 @@ export default function CheckoutPage() {
         </div>
         <div className="flex items-center gap-1.5 text-xs text-accent font-medium">
           <Lock className="h-3.5 w-3.5" />
-          <span>256-bit Encrypted Demo</span>
+          <span>Demo Mode — No Real Payment</span>
         </div>
       </div>
 
@@ -427,7 +502,7 @@ export default function CheckoutPage() {
                   type="radio"
                   name="delivery"
                   checked={deliveryMethod === "standard"}
-                  onChange={() => setDeliveryMethod("standard")}
+                  onChange={() => handleSelectDeliveryMethod("standard")}
                   className="accent-foreground mt-0.5"
                 />
                 <div>
@@ -447,7 +522,7 @@ export default function CheckoutPage() {
                   type="radio"
                   name="delivery"
                   checked={deliveryMethod === "express"}
-                  onChange={() => setDeliveryMethod("express")}
+                  onChange={() => handleSelectDeliveryMethod("express")}
                   className="accent-foreground mt-0.5"
                 />
                 <div>
@@ -471,7 +546,7 @@ export default function CheckoutPage() {
                   type="radio"
                   name="payment"
                   checked={paymentMethod === "UPI"}
-                  onChange={() => setPaymentMethod("UPI")}
+                  onChange={() => handleSelectPaymentMethod("UPI")}
                   className="accent-foreground"
                 />
                 <Smartphone className="h-4 w-4 text-accent" />
@@ -499,7 +574,7 @@ export default function CheckoutPage() {
                   type="radio"
                   name="payment"
                   checked={paymentMethod === "Card"}
-                  onChange={() => setPaymentMethod("Card")}
+                  onChange={() => handleSelectPaymentMethod("Card")}
                   className="accent-foreground"
                 />
                 <CreditCard className="h-4 w-4 text-accent" />
@@ -527,7 +602,7 @@ export default function CheckoutPage() {
                   type="radio"
                   name="payment"
                   checked={paymentMethod === "COD"}
-                  onChange={() => setPaymentMethod("COD")}
+                  onChange={() => handleSelectPaymentMethod("COD")}
                   className="accent-foreground"
                 />
                 <Truck className="h-4 w-4 text-accent" />

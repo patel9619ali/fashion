@@ -3,6 +3,12 @@
 import * as React from "react"
 import { Address, CartItem, ColorVariant, Order, Product } from "./types"
 import { DEMO_COUPONS, FREE_SHIPPING_THRESHOLD, STANDARD_SHIPPING_FEE } from "./format"
+import { PRODUCTS } from "./data/products"
+import {
+  mapCartItemToGa4Item,
+  mapProductToGa4Item,
+  trackEcommerceEvent,
+} from "./analytics"
 
 interface UserProfile {
   name: string
@@ -178,6 +184,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [deliveryLocation, setDeliveryLocationState] = React.useState<DeliveryLocation>(DEFAULT_LOCATION)
   const [toastMessage, setToastMessage] = React.useState<string | null>(null)
   const toastTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+  const cartRef = React.useRef<CartItem[]>(cart)
+  const wishlistRef = React.useRef<string[]>(wishlist)
+  type PendingCartAnalyticsEvent =
+    | { type: "add_to_cart"; product: Product; size: string; color: ColorVariant; quantity: number }
+    | { type: "remove_from_cart"; item: CartItem; quantity: number }
+  const pendingCartEventsRef = React.useRef<PendingCartAnalyticsEvent[]>([])
+
+  React.useEffect(() => {
+    cartRef.current = cart
+  }, [cart])
+
+  React.useEffect(() => {
+    wishlistRef.current = wishlist
+  }, [wishlist])
 
   React.useEffect(() => {
     try {
@@ -211,6 +231,34 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     try {
       localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(cart))
     } catch {}
+
+    if (pendingCartEventsRef.current.length > 0) {
+      const events = pendingCartEventsRef.current.splice(0)
+      for (const evt of events) {
+        if (evt.type === "add_to_cart") {
+          const ga4Item = mapProductToGa4Item(evt.product, {
+            variant: `${evt.color.name} / ${evt.size}`,
+            quantity: evt.quantity,
+          })
+          trackEcommerceEvent("add_to_cart", {
+            items: [ga4Item],
+            value: ga4Item.price * ga4Item.quantity,
+          })
+        } else if (evt.type === "remove_from_cart") {
+          const matchedProduct = PRODUCTS.find((p) => p.id === evt.item.productId)
+          const ga4Item = mapCartItemToGa4Item(evt.item, {
+            quantityOverride: evt.quantity,
+            category: matchedProduct
+              ? `${matchedProduct.gender}/${matchedProduct.categoryLabel}`
+              : undefined,
+          })
+          trackEcommerceEvent("remove_from_cart", {
+            items: [ga4Item],
+            value: ga4Item.price * ga4Item.quantity,
+          })
+        }
+      }
+    }
   }, [cart, hydrated])
 
   React.useEffect(() => {
@@ -276,8 +324,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const addToCart = React.useCallback(
     (product: Product, size: string, color?: ColorVariant, quantity = 1) => {
+      if (!product || !size || quantity <= 0) return
       const chosenColor = color ?? product.colors[0] ?? { name: "Default", hex: "#181715" }
       const itemId = `${product.id}__${size}__${chosenColor.name}`
+      pendingCartEventsRef.current.push({
+        type: "add_to_cart",
+        product,
+        size,
+        color: chosenColor,
+        quantity,
+      })
       setCart((prev) => {
         const existing = prev.find((i) => i.id === itemId)
         if (existing) {
@@ -309,16 +365,53 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   )
 
   const removeFromCart = React.useCallback((itemId: string) => {
+    const target = cartRef.current.find((i) => i.id === itemId)
+    if (target) {
+      pendingCartEventsRef.current.push({
+        type: "remove_from_cart",
+        item: target,
+        quantity: target.quantity,
+      })
+    }
     setCart((prev) => prev.filter((i) => i.id !== itemId))
   }, [])
 
   const updateCartQuantity = React.useCallback((itemId: string, quantity: number) => {
+    const target = cartRef.current.find((i) => i.id === itemId)
     if (quantity <= 0) {
+      if (target) {
+        pendingCartEventsRef.current.push({
+          type: "remove_from_cart",
+          item: target,
+          quantity: target.quantity,
+        })
+      }
       setCart((prev) => prev.filter((i) => i.id !== itemId))
       return
     }
+    const clamped = Math.min(10, quantity)
+    if (target && clamped !== target.quantity) {
+      if (clamped > target.quantity) {
+        const matchedProduct = PRODUCTS.find((p) => p.id === target.productId)
+        if (matchedProduct) {
+          pendingCartEventsRef.current.push({
+            type: "add_to_cart",
+            product: matchedProduct,
+            size: target.size,
+            color: target.color,
+            quantity: clamped - target.quantity,
+          })
+        }
+      } else {
+        pendingCartEventsRef.current.push({
+          type: "remove_from_cart",
+          item: target,
+          quantity: target.quantity - clamped,
+        })
+      }
+    }
     setCart((prev) =>
-      prev.map((i) => (i.id === itemId ? { ...i, quantity: Math.min(10, quantity) } : i))
+      prev.map((i) => (i.id === itemId ? { ...i, quantity: clamped } : i))
     )
   }, [])
 
@@ -347,9 +440,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const toggleWishlist = React.useCallback(
     (productId: string, productName?: string) => {
+      const exists = wishlistRef.current.includes(productId)
+      if (!exists) {
+        const product = PRODUCTS.find((p) => p.id === productId)
+        if (product) {
+          const item = mapProductToGa4Item(product)
+          trackEcommerceEvent("add_to_wishlist", {
+            items: [item],
+            value: item.price,
+          })
+        }
+      }
       setWishlist((prev) => {
-        const exists = prev.includes(productId)
-        if (exists) {
+        const currentlyExists = prev.includes(productId)
+        if (currentlyExists) {
           showToast(productName ? `Removed ${productName} from wishlist` : "Removed from wishlist")
           return prev.filter((id) => id !== productId)
         }
@@ -367,6 +471,23 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const moveCartItemToWishlist = React.useCallback(
     (item: CartItem) => {
+      pendingCartEventsRef.current.push({
+        type: "remove_from_cart",
+        item,
+        quantity: item.quantity,
+      })
+      if (!wishlistRef.current.includes(item.productId)) {
+        const product = PRODUCTS.find((p) => p.id === item.productId)
+        if (product) {
+          const ga4Item = mapProductToGa4Item(product, {
+            variant: `${item.color.name} / ${item.size}`,
+          })
+          trackEcommerceEvent("add_to_wishlist", {
+            items: [ga4Item],
+            value: ga4Item.price,
+          })
+        }
+      }
       setWishlist((prev) => (prev.includes(item.productId) ? prev : [item.productId, ...prev]))
       setCart((prev) => prev.filter((i) => i.id !== item.id))
       showToast(`Moved ${item.name} to wishlist`)

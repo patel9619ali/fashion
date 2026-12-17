@@ -11,6 +11,7 @@ import { CATEGORY_TILES } from "@/lib/data/collections"
 import { PRODUCTS } from "@/lib/data/products"
 import { formatINR } from "@/lib/format"
 import { ProductCard } from "./product-card"
+import { mapProductToGa4Item, trackEcommerceEvent } from "@/lib/analytics"
 
 interface CatalogViewProps {
   title: string
@@ -143,6 +144,8 @@ export function CatalogView({
   )
   const [brandSearch, setBrandSearch] = React.useState("")
   const [mobileSortOpen, setMobileSortOpen] = React.useState(false)
+  const lastTrackedSearchRef = React.useRef<string | null>(null)
+  const lastTrackedListRef = React.useRef<string | null>(null)
 
   // Lock body scroll when mobile filter/sort sheet is open
   React.useEffect(() => {
@@ -309,6 +312,29 @@ export function CatalogView({
     minDiscount,
     sortBy,
   ])
+
+  React.useEffect(() => {
+    const q = initialQuery?.trim()
+    if (!q || lastTrackedSearchRef.current === q) return
+    lastTrackedSearchRef.current = q
+    trackEcommerceEvent("search", { search_term: q })
+  }, [initialQuery])
+
+  React.useEffect(() => {
+    if (filteredProducts.length === 0) return
+    const listIds = filteredProducts.slice(0, 20).map((p) => p.id).join(",")
+    const signature = `${title}::${listIds}`
+    if (lastTrackedListRef.current === signature) return
+    lastTrackedListRef.current = signature
+
+    const items = filteredProducts.slice(0, 20).map((p, idx) =>
+      mapProductToGa4Item(p, { index: idx, listName: title })
+    )
+    trackEcommerceEvent("view_item_list", {
+      item_list_name: title,
+      items,
+    })
+  }, [filteredProducts, title])
 
   function toggleValue(
     list: string[],
@@ -841,8 +867,8 @@ export function CatalogView({
         <div className="md:col-span-9">
           {filteredProducts.length > 0 ? (
             <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-5">
-              {filteredProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
+              {filteredProducts.map((product, idx) => (
+                <ProductCard key={product.id} product={product} listName={title} index={idx} />
               ))}
             </div>
           ) : (

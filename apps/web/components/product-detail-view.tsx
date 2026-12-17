@@ -24,14 +24,25 @@ import { useStore } from "@/lib/store"
 import { PRODUCTS } from "@/lib/data/products"
 import { ProductCard } from "./product-card"
 import { SafeImage } from "./safe-image"
+import { mapProductToGa4Item, trackEcommerceEvent } from "@/lib/analytics"
 
 export function ProductDetailView({ product }: { product: Product }) {
   const router = useRouter()
   const { addToCart, toggleWishlist, isWishlisted, setCartOpen, markProductViewed, totals, hydrated } = useStore()
 
+  const trackedProductIdRef = React.useRef<string | null>(null)
+
   React.useEffect(() => {
     markProductViewed(product.id)
-  }, [product.id, markProductViewed])
+    if (trackedProductIdRef.current !== product.id) {
+      trackedProductIdRef.current = product.id
+      const item = mapProductToGa4Item(product)
+      trackEcommerceEvent("view_item", {
+        items: [item],
+        value: item.price,
+      })
+    }
+  }, [product, markProductViewed])
 
   const [activeImageIdx, setActiveImageIdx] = React.useState(0)
   const [mobileGalleryIdx, setMobileGalleryIdx] = React.useState(0)

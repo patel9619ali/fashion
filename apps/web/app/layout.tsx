@@ -15,6 +15,9 @@ import { Footer } from "@/components/footer"
 import { ToastBanner } from "@/components/toast-banner"
 import { LocationModal } from "@/components/location-modal"
 import { NavigationLoader } from "@/components/navigation-loader"
+import { GtmHeadScript, GtmNoScript } from "@/components/gtm-script"
+import { AnalyticsProvider } from "@/components/analytics-provider"
+import { ConsentBanner } from "@/components/consent-banner"
 
 const plusJakartaHeading = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -33,6 +36,14 @@ export const metadata: Metadata = {
   title: "THE EDIT — Discover Your Style | Curated Multi-Brand Fashion Marketplace",
   description:
     "Discover thoughtfully selected fashion from emerging and independent clothing brands in one curated destination.",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+    },
+  },
 }
 
 export default function RootLayout({
@@ -53,10 +64,13 @@ export default function RootLayout({
       )}
     >
       <body className="min-h-screen flex flex-col bg-background text-foreground">
+        <GtmHeadScript />
+        <GtmNoScript />
         <ThemeProvider>
           <StoreProvider>
             <Suspense fallback={null}>
               <NavigationLoader />
+              <AnalyticsProvider />
             </Suspense>
             <AnnouncementBar />
             <Header />
@@ -67,6 +81,7 @@ export default function RootLayout({
             <CartDrawer />
             <LocationModal />
             <ToastBanner />
+            <ConsentBanner />
           </StoreProvider>
         </ThemeProvider>
       </body>

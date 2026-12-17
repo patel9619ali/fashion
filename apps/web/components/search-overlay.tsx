@@ -11,6 +11,7 @@ import { BRANDS } from "@/lib/data/brands"
 import { CATEGORY_TILES } from "@/lib/data/collections"
 import { formatINR } from "@/lib/format"
 import { SafeImage } from "./safe-image"
+import { mapProductToGa4Item, trackEcommerceEvent } from "@/lib/analytics"
 
 export function SearchOverlay() {
   const router = useRouter()
@@ -252,12 +253,25 @@ export function SearchOverlay() {
                         </button>
                       </div>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                        {matchingProducts.map((product) => (
+                        {matchingProducts.map((product, idx) => (
                           <Link
                             key={product.id}
                             href={`/product/${product.slug}`}
                             onClick={() => {
-                              addSearchHistory(query.trim())
+                              const trimmedQuery = query.trim()
+                              if (trimmedQuery) {
+                                trackEcommerceEvent("search", { search_term: trimmedQuery })
+                              }
+                              trackEcommerceEvent("select_item", {
+                                item_list_name: "Search Overlay",
+                                items: [
+                                  mapProductToGa4Item(product, {
+                                    index: idx,
+                                    listName: "Search Overlay",
+                                  }),
+                                ],
+                              })
+                              addSearchHistory(trimmedQuery)
                               setSearchOpen(false)
                             }}
                             className="group block"

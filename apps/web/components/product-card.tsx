@@ -7,10 +7,13 @@ import { Product } from "@/lib/types"
 import { formatINR } from "@/lib/format"
 import { useStore } from "@/lib/store"
 import { SafeImage } from "./safe-image"
+import { mapProductToGa4Item, trackEcommerceEvent } from "@/lib/analytics"
 
 interface ProductCardProps {
   product: Product
   compact?: boolean
+  listName?: string
+  index?: number
 }
 
 function formatCompactCount(count: number): string {
@@ -20,7 +23,7 @@ function formatCompactCount(count: number): string {
   return String(count)
 }
 
-export function ProductCard({ product, compact = false }: ProductCardProps) {
+export function ProductCard({ product, compact = false, listName, index }: ProductCardProps) {
   const { isWishlisted, toggleWishlist, addToCart, setCartOpen, hydrated } = useStore()
   const [selectedColorIdx, setSelectedColorIdx] = React.useState(0)
   const [activeSlide, setActiveSlide] = React.useState(0)
@@ -146,6 +149,18 @@ export function ProductCard({ product, compact = false }: ProductCardProps) {
     setShowSizePicker(false)
   }
 
+  function handleSelectItem() {
+    const ga4Item = mapProductToGa4Item(product, {
+      variant: activeColor?.name,
+      index,
+      listName,
+    })
+    trackEcommerceEvent("select_item", {
+      items: [ga4Item],
+      ...(listName ? { item_list_name: listName } : {}),
+    })
+  }
+
   const bestPrice = Math.max(249, Math.round((product.price * 0.85) / 10) * 10 - 1)
   const isCrazyDeal = product.discountPercent >= 30 || product.badge === "SALE"
 
@@ -179,7 +194,9 @@ export function ProductCard({ product, compact = false }: ProductCardProps) {
               onClick={(e) => {
                 if (dragState.current.didDrag) {
                   e.preventDefault()
+                  return
                 }
+                handleSelectItem()
               }}
               className="relative h-full w-full shrink-0 snap-center block"
             >
@@ -321,6 +338,7 @@ export function ProductCard({ product, compact = false }: ProductCardProps) {
         <div className="flex items-center justify-between gap-1.5">
           <Link
             href={`/product/${product.slug}`}
+            onClick={handleSelectItem}
             className="text-[12px] sm:text-[13px] font-bold text-[#282C3F] truncate hover:text-[#FF3F6C] transition-colors"
           >
             {product.brandName}
@@ -351,6 +369,7 @@ export function ProductCard({ product, compact = false }: ProductCardProps) {
         {/* Product Title */}
         <Link
           href={`/product/${product.slug}`}
+          onClick={handleSelectItem}
           className="text-[11px] sm:text-xs text-[#535766] leading-snug line-clamp-1 hover:text-[#282C3F] transition-colors"
         >
           {product.name}
