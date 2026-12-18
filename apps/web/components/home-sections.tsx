@@ -3,9 +3,9 @@
 import * as React from "react"
 import Link from "next/link"
 import { ArrowRight, ChevronLeft, ChevronRight, Flame, RotateCcw, ShieldCheck, Sparkles, Tag, Truck } from "lucide-react"
-import { BRANDS } from "@/lib/data/brands"
-import { CATEGORY_TILES, EDITORIAL_COLLECTIONS } from "@/lib/data/collections"
-import { POPULAR_SEARCHES, PRODUCTS } from "@/lib/data/products"
+import { EDITORIAL_COLLECTIONS } from "@/lib/data/collections"
+import { POPULAR_SEARCHES } from "@/lib/data/products"
+import { useCatalog } from "@/lib/catalog-context"
 import { useStore } from "@/lib/store"
 import { HorizontalCarousel } from "./horizontal-carousel"
 import { ProductCard } from "./product-card"
@@ -157,6 +157,7 @@ const PROMO_BANNERS = [
 
 export function HomeSections() {
   const { recentlyViewed, hydrated } = useStore()
+  const { products: allProducts, brands: allBrands, categories: allCategories } = useCatalog()
   const [slideIdx, setSlideIdx] = React.useState(0)
   const [paused, setPaused] = React.useState(false)
   const touchStartX = React.useRef<number | null>(null)
@@ -199,19 +200,19 @@ export function HomeSections() {
     touchDeltaX.current = 0
   }
 
-  const trendingProducts = PRODUCTS.filter((p) => p.isTrending).slice(0, 10)
-  const bestSellers = PRODUCTS.filter((p) => p.isBestSeller).slice(0, 10)
-  const newArrivals = PRODUCTS.filter((p) => p.isNewArrival).slice(0, 10)
+  const trendingProducts = allProducts.filter((p) => p.isTrending).slice(0, 10)
+  const bestSellers = allProducts.filter((p) => p.isBestSeller).slice(0, 10)
+  const newArrivals = allProducts.filter((p) => p.isNewArrival).slice(0, 10)
   const recentlyViewedProducts = React.useMemo(() => {
     const ids =
       hydrated && recentlyViewed.length > 0
         ? recentlyViewed
         : ["ed-001", "ed-015", "ed-027", "ed-016", "ed-008"]
     return ids
-      .map((id) => PRODUCTS.find((p) => p.id === id))
+      .map((id) => allProducts.find((p) => p.id === id))
       .filter((p): p is NonNullable<typeof p> => Boolean(p))
       .slice(0, 6)
-  }, [recentlyViewed, hydrated])
+  }, [recentlyViewed, hydrated, allProducts])
 
   return (
     <div className="w-full bg-white text-[#282C3F] overflow-x-clip">
@@ -555,7 +556,7 @@ export function HomeSections() {
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
-            {CATEGORY_TILES.map((cat) => (
+            {allCategories.map((cat) => (
               <Link
                 key={cat.slug}
                 href={`/category/${cat.slug}`}
@@ -601,7 +602,7 @@ export function HomeSections() {
         </div>
 
         <HorizontalCarousel ariaLabel="Shop by brands" className="gap-3 lg:grid lg:grid-cols-7">
-          {BRANDS.map((brand) => (
+          {allBrands.map((brand) => (
             <Link
               key={brand.id}
               href={`/brands/${brand.id}`}

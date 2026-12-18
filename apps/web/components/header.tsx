@@ -5,8 +5,7 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { ChevronDown, Heart, Home, MapPin, Menu, Search, ShoppingBag, User, X } from "lucide-react"
 import { useStore } from "@/lib/store"
-import { BRANDS } from "@/lib/data/brands"
-import { CATEGORY_TILES } from "@/lib/data/collections"
+import { useCatalog } from "@/lib/catalog-context"
 import { SafeImage } from "./safe-image"
 
 type MegaKey = "men" | "women" | "brands" | null
@@ -58,6 +57,7 @@ const WOMEN_COL_2 = [
 export function Header() {
   const pathname = usePathname()
   const router = useRouter()
+  const { brands: allBrands, categories: allCategories } = useCatalog()
   const {
     totals,
     wishlist,
@@ -430,7 +430,7 @@ export function Header() {
                         Featured Brands
                       </p>
                       <ul className="space-y-2">
-                        {BRANDS.slice(0, 6).map((b) => (
+                        {allBrands.slice(0, 6).map((b) => (
                           <li key={b.id}>
                             <Link
                               href={`/brands/${b.id}`}
@@ -534,7 +534,7 @@ export function Header() {
                         Featured Brands
                       </p>
                       <ul className="space-y-2">
-                        {BRANDS.map((b) => (
+                        {allBrands.map((b) => (
                           <li key={b.id}>
                             <Link
                               href={`/brands/${b.id}`}
@@ -608,7 +608,7 @@ export function Header() {
                       </Link>
                     </div>
                     <div className="grid grid-cols-4 gap-3">
-                      {BRANDS.map((brand) => (
+                      {allBrands.map((brand) => (
                         <Link
                           key={brand.id}
                           href={`/brands/${brand.id}`}
@@ -805,7 +805,7 @@ export function Header() {
                   Popular Categories
                 </p>
                 <div className="grid grid-cols-2 gap-2">
-                  {CATEGORY_TILES.slice(0, 6).map((cat) => (
+                  {allCategories.slice(0, 6).map((cat) => (
                     <Link
                       key={cat.slug}
                       href={`/category/${cat.slug}`}

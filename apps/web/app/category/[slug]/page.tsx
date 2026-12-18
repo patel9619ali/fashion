@@ -1,7 +1,7 @@
 import { Suspense } from "react"
 import { notFound } from "next/navigation"
 import { CatalogView } from "@/components/catalog-view"
-import { CATEGORY_TILES } from "@/lib/data/collections"
+import { getStorefrontCatalog } from "@/lib/strapi"
 import { CategorySlug } from "@/lib/types"
 
 export default async function CategoryPage({
@@ -10,7 +10,8 @@ export default async function CategoryPage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  const category = CATEGORY_TILES.find((c) => c.slug === slug)
+  const { categories } = await getStorefrontCatalog()
+  const category = categories.find((c) => c.slug === slug)
   if (!category) notFound()
 
   return (

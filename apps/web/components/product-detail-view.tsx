@@ -21,13 +21,14 @@ import {
 import { Product } from "@/lib/types"
 import { formatINR } from "@/lib/format"
 import { useStore } from "@/lib/store"
-import { PRODUCTS } from "@/lib/data/products"
+import { useCatalog } from "@/lib/catalog-context"
 import { ProductCard } from "./product-card"
 import { SafeImage } from "./safe-image"
 import { mapProductToGa4Item, trackEcommerceEvent } from "@/lib/analytics"
 
 export function ProductDetailView({ product }: { product: Product }) {
   const router = useRouter()
+  const { products: allProducts } = useCatalog()
   const { addToCart, toggleWishlist, isWishlisted, setCartOpen, markProductViewed, totals, hydrated } = useStore()
 
   const trackedProductIdRef = React.useRef<string | null>(null)
@@ -63,21 +64,21 @@ export function ProductDetailView({ product }: { product: Product }) {
   const activeColor = product.colors[selectedColorIdx] ?? product.colors[0]
 
   const relatedProducts = React.useMemo(() => {
-    return PRODUCTS.filter(
+    return allProducts.filter(
       (p) =>
         p.id !== product.id &&
         (p.category === product.category || p.brandId === product.brandId)
     ).slice(0, 4)
-  }, [product])
+  }, [product, allProducts])
 
   const completeTheLook = React.useMemo(() => {
-    return PRODUCTS.filter(
+    return allProducts.filter(
       (p) =>
         p.id !== product.id &&
         p.category !== product.category &&
         (p.gender === product.gender || p.gender === "unisex")
     ).slice(0, 4)
-  }, [product])
+  }, [product, allProducts])
 
   function handleAddToBag(openDrawer = true) {
     if (!selectedSize) {

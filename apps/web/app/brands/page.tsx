@@ -1,9 +1,10 @@
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
-import { BRANDS } from "@/lib/data/brands"
+import { getStorefrontCatalog } from "@/lib/strapi"
 import { SafeImage } from "@/components/safe-image"
 
-export default function BrandsDirectoryPage() {
+export default async function BrandsDirectoryPage() {
+  const { brands } = await getStorefrontCatalog()
   return (
     <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 py-10 pb-24 md:pb-16">
       <div className="border-b border-border pb-6 mb-10">
@@ -20,7 +21,7 @@ export default function BrandsDirectoryPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {BRANDS.map((brand) => (
+        {brands.map((brand) => (
           <Link
             key={brand.id}
             href={`/brands/${brand.id}`}

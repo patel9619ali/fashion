@@ -3,10 +3,11 @@
 import * as React from "react"
 import Link from "next/link"
 import { ArrowRight, Check } from "lucide-react"
-import { BRANDS } from "@/lib/data/brands"
+import { useCatalog } from "@/lib/catalog-context"
 import { OPEN_CONSENT_EVENT } from "./consent-banner"
 
 export function Footer() {
+  const { brands } = useCatalog()
   const [email, setEmail] = React.useState("")
   const [subscribed, setSubscribed] = React.useState(false)
 
@@ -105,7 +106,7 @@ export function Footer() {
               Featured Brands
             </p>
             <ul className="grid grid-cols-2 gap-2 text-xs text-muted-foreground">
-              {BRANDS.map((brand) => (
+              {brands.map((brand) => (
                 <li key={brand.id}>
                   <Link
                     href={`/brands/${brand.id}`}

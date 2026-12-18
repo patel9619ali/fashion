@@ -4,19 +4,20 @@ import * as React from "react"
 import Link from "next/link"
 import { Heart, ShoppingBag, Trash2 } from "lucide-react"
 import { useStore } from "@/lib/store"
-import { PRODUCTS } from "@/lib/data/products"
+import { useCatalog } from "@/lib/catalog-context"
 import { formatINR } from "@/lib/format"
 import { SafeImage } from "@/components/safe-image"
 
 export default function WishlistPage() {
   const { wishlist, toggleWishlist, addToCart, setCartOpen, hydrated } = useStore()
+  const { products: allProducts } = useCatalog()
   const [selectedSizes, setSelectedSizes] = React.useState<Record<string, string>>({})
 
   const savedProducts = React.useMemo(() => {
     return wishlist
-      .map((id) => PRODUCTS.find((p) => p.id === id))
+      .map((id) => allProducts.find((p) => p.id === id))
       .filter((p): p is NonNullable<typeof p> => Boolean(p))
-  }, [wishlist])
+  }, [wishlist, allProducts])
 
   if (!hydrated) {
     return (

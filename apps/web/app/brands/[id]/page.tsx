@@ -1,6 +1,6 @@
 import { Suspense } from "react"
 import { notFound } from "next/navigation"
-import { BRANDS } from "@/lib/data/brands"
+import { getStorefrontCatalog } from "@/lib/strapi"
 import { CatalogView } from "@/components/catalog-view"
 
 export default async function BrandDetailPage({
@@ -9,7 +9,8 @@ export default async function BrandDetailPage({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
-  const brand = BRANDS.find((b) => b.id === id)
+  const { brands } = await getStorefrontCatalog()
+  const brand = brands.find((b) => b.id === id)
   if (!brand) notFound()
 
   return (

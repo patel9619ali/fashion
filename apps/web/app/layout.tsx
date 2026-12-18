@@ -18,6 +18,8 @@ import { NavigationLoader } from "@/components/navigation-loader"
 import { GtmHeadScript, GtmNoScript } from "@/components/gtm-script"
 import { AnalyticsProvider } from "@/components/analytics-provider"
 import { ConsentBanner } from "@/components/consent-banner"
+import { CatalogProvider } from "@/lib/catalog-context"
+import { getStorefrontCatalog } from "@/lib/strapi"
 
 const plusJakartaHeading = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -46,11 +48,13 @@ export const metadata: Metadata = {
   },
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const catalog = await getStorefrontCatalog()
+
   return (
     <html
       lang="en"
@@ -67,7 +71,8 @@ export default function RootLayout({
         <GtmHeadScript />
         <GtmNoScript />
         <ThemeProvider>
-          <StoreProvider>
+          <CatalogProvider initialCatalog={catalog}>
+            <StoreProvider>
             <Suspense fallback={null}>
               <NavigationLoader />
               <AnalyticsProvider />
@@ -82,7 +87,8 @@ export default function RootLayout({
             <LocationModal />
             <ToastBanner />
             <ConsentBanner />
-          </StoreProvider>
+            </StoreProvider>
+          </CatalogProvider>
         </ThemeProvider>
       </body>
     </html>

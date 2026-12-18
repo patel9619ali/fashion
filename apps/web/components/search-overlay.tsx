@@ -6,15 +6,15 @@ import { useRouter } from "next/navigation"
 import { AnimatePresence, motion } from "motion/react"
 import { ArrowRight, Clock, Search, TrendingUp, X } from "lucide-react"
 import { useStore } from "@/lib/store"
-import { POPULAR_SEARCHES, PRODUCTS } from "@/lib/data/products"
-import { BRANDS } from "@/lib/data/brands"
-import { CATEGORY_TILES } from "@/lib/data/collections"
+import { POPULAR_SEARCHES } from "@/lib/data/products"
+import { useCatalog } from "@/lib/catalog-context"
 import { formatINR } from "@/lib/format"
 import { SafeImage } from "./safe-image"
 import { mapProductToGa4Item, trackEcommerceEvent } from "@/lib/analytics"
 
 export function SearchOverlay() {
   const router = useRouter()
+  const { products: allProducts, brands: allBrands, categories: allCategories } = useCatalog()
   const {
     isSearchOpen,
     setSearchOpen,
@@ -47,27 +47,27 @@ export function SearchOverlay() {
 
   const matchingBrands = React.useMemo(() => {
     if (!trimmed) return []
-    return BRANDS.filter(
+    return allBrands.filter(
       (b) =>
         b.name.toLowerCase().includes(trimmed) ||
         b.aesthetic.toLowerCase().includes(trimmed)
     )
-  }, [trimmed])
+  }, [trimmed, allBrands])
 
   const matchingCategories = React.useMemo(() => {
     if (!trimmed) return []
-    return CATEGORY_TILES.filter((c) =>
+    return allCategories.filter((c) =>
       c.label.toLowerCase().includes(trimmed)
     )
-  }, [trimmed])
+  }, [trimmed, allCategories])
 
   const matchingProducts = React.useMemo(() => {
     if (!trimmed) return []
-    return PRODUCTS.filter((p) => {
+    return allProducts.filter((p) => {
       const haystack = `${p.name} ${p.brandName} ${p.categoryLabel} ${p.fabric} ${p.tags.join(" ")} ${p.gender}`.toLowerCase()
       return trimmed.split(/\s+/).every((word) => haystack.includes(word))
     }).slice(0, 8)
-  }, [trimmed])
+  }, [trimmed, allProducts])
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -197,7 +197,7 @@ export function SearchOverlay() {
                       Popular Categories
                     </span>
                     <div className="grid grid-cols-2 gap-2">
-                      {CATEGORY_TILES.slice(0, 6).map((cat) => (
+                      {allCategories.slice(0, 6).map((cat) => (
                         <Link
                           key={cat.slug}
                           href={`/category/${cat.slug}`}

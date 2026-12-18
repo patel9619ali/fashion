@@ -6,9 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { AnimatePresence, motion } from "motion/react"
 import { ArrowUpDown, Check, ChevronDown, Search, SlidersHorizontal, X } from "lucide-react"
 import { CategorySlug, Gender, Product, SortOption } from "@/lib/types"
-import { BRANDS } from "@/lib/data/brands"
-import { CATEGORY_TILES } from "@/lib/data/collections"
-import { PRODUCTS } from "@/lib/data/products"
+import { useCatalog } from "@/lib/catalog-context"
 import { formatINR } from "@/lib/format"
 import { ProductCard } from "./product-card"
 import { mapProductToGa4Item, trackEcommerceEvent } from "@/lib/analytics"
@@ -86,6 +84,7 @@ export function CatalogView({
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
+  const { products: allProducts, brands: allBrands, categories: allCategories } = useCatalog()
 
   const [selectedGenders, setSelectedGenders] = React.useState<string[]>(() => {
     const g = searchParams.get("gender")
@@ -199,7 +198,7 @@ export function CatalogView({
   ])
 
   const baseProducts = React.useMemo(() => {
-    return PRODUCTS.filter((p) => {
+    return allProducts.filter((p) => {
       if (presetGender) {
         if (presetGender === "kids") {
           if (p.gender !== "kids") return false
@@ -367,14 +366,14 @@ export function CatalogView({
     })
   )
   selectedCategories.forEach((c) => {
-    const tile = CATEGORY_TILES.find((t) => t.slug === c)
+    const tile = allCategories.find((t) => t.slug === c)
     activeChips.push({
       label: tile?.label ?? c,
       onClear: () => toggleValue(selectedCategories, setSelectedCategories, c),
     })
   })
   selectedBrands.forEach((b) => {
-    const brand = BRANDS.find((br) => br.id === b)
+    const brand = allBrands.find((br) => br.id === b)
     activeChips.push({
       label: brand?.name ?? b,
       onClear: () => toggleValue(selectedBrands, setSelectedBrands, b),
@@ -435,7 +434,7 @@ export function CatalogView({
     })
   }
 
-  const filteredBrandsForSearch = BRANDS.filter((b) =>
+  const filteredBrandsForSearch = allBrands.filter((b) =>
     b.name.toLowerCase().includes(brandSearch.trim().toLowerCase())
   )
 
@@ -480,7 +479,7 @@ export function CatalogView({
       {!presetCategory && (
         <FilterSection title="Category">
           <div className="space-y-1.5">
-            {CATEGORY_TILES.map((cat) => (
+            {allCategories.map((cat) => (
               <label key={cat.slug} className="flex items-center gap-2.5 text-xs cursor-pointer py-0.5">
                 <input
                   type="checkbox"
@@ -498,7 +497,7 @@ export function CatalogView({
       {!presetBrandId && (
         <FilterSection title="Brand">
           <div className="space-y-1.5">
-            {BRANDS.map((brand) => (
+            {allBrands.map((brand) => (
               <label key={brand.id} className="flex items-center gap-2.5 text-xs cursor-pointer py-0.5">
                 <input
                   type="checkbox"
@@ -977,7 +976,7 @@ export function CatalogView({
 
                   {mobileFilterTab === "category" && (
                     <div className="space-y-3">
-                      {CATEGORY_TILES.map((cat) => (
+                      {allCategories.map((cat) => (
                         <label key={cat.slug} className="flex items-center gap-3 text-xs py-1">
                           <input
                             type="checkbox"
